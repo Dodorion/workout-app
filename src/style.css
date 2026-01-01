@@ -5,20 +5,25 @@
   padding: 0;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   font-family: system-ui, sans-serif;
   background: #020617;
   color: white;
   min-height: 100vh;
-  overflow: hidden; /* prevent page scrollbar — only internal lists should scroll */
+  overflow: hidden;
+  /* prevent page scrollbar — only internal lists should scroll */
 }
 
 /* ================== CONTAINER ================== */
 .container {
   display: flex;
   flex-direction: column;
-  height: 100vh; /* volle Höhe */
-  overflow: hidden; /* verhindert Seiten-Scrollbar, scroll nur innerhalb von .todo-list */
+  height: 100vh;
+  /* volle Höhe */
+  overflow: hidden;
+  /* verhindert Seiten-Scrollbar, scroll nur innerhalb von .todo-list */
 }
 
 /* ================== APP ================== */
@@ -26,9 +31,12 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   padding: 16px;
-  padding-bottom: 72px; /* Platz für das fixe Footer, verhindert Seiten-Scrollbar */
-  min-height: 0; /* allow flex children to shrink and internal scrolling to work */
-  flex: 1 1 auto; /* wächst bis zum Footer */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  /* Platz für Footer */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  /* Scroll nur in .todo-list */
 }
 
 /* ================== HEADER ================== */
@@ -64,29 +72,31 @@ button {
 
 /* ================== SCROLLBARE TODO-LISTE ================== */
 .todo-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  flex: 1 1 auto;     /* nimmt verbleibenden Platz */
-  overflow-y: auto;   /* nur Liste scrollt */
+  flex: 2 1 auto;
+  /* etwas mehr Platz, wächst stärker */
+  min-height: 0;
+  /* wichtig für flex-scroll */
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin; /* Firefox */
-  margin-bottom: 12px;
+  margin-bottom: 4px;
+  /* kleiner Abstand über Fortschrittsbalken */
 }
 
-/* WebKit scrollbar styling */
 .todo-list::-webkit-scrollbar {
   width: 10px;
 }
+
 .todo-list::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .todo-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 10px;
 }
+
 .todo-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .todo-list li {
@@ -118,77 +128,56 @@ button {
 .clear-btn {
   background: transparent;
   color: #ef4444;
-  border: 1px solid rgba(239,68,68,0.12);
+  border: 1px solid rgba(239, 68, 68, 0.12);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 14px;
   cursor: pointer;
 }
+
 .clear-btn:hover {
-  background: rgba(239,68,68,0.04);
+  background: rgba(239, 68, 68, 0.04);
 }
+
 /* ================== PROGRESS ================== */
 .progress-wrapper {
   flex-shrink: 0;
-  margin-top: 12px;
+  /* bleibt immer sichtbar */
+  margin-top: 8px;
+  /* kleiner Abstand über der Progress-Bar */
+  margin-bottom: 50px;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-text {
+  text-align: right;
+  /* rechtsbündig */
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 4px;
+  /* Abstand zwischen Text und Bar */
+  font-weight: 600;
 }
 
 .progress-bar {
   width: 100%;
   height: 14px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.08));
   border-radius: 999px;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.02), 0 6px 18px rgba(2,6,23,0.5);
-  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02), 0 6px 18px rgba(2, 6, 23, 0.5);
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4f46e5 0%, #06b6d4 50%, #38bdf8 100%);
+  width: 0;
+  /* dynamisch via React */
   border-radius: 999px;
-  transition: width 450ms cubic-bezier(.2,.9,.2,1);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255,255,255,0.95);
-  font-weight: 700;
-  font-size: 12px;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.6);
-  overflow: hidden;
+  background: linear-gradient(90deg, #4f46e5 0%, #06b6d4 50%, #38bdf8 100%);
+  transition: width 0.3s ease;
 }
 
-/* subtle animated stripes */
-.progress-stripes {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 200%;
-  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 10px, rgba(255,255,255,0.00) 10px 20px);
-  opacity: 0.25;
-  transform: translateX(-25%);
-  animation: stripeMove 2.5s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes stripeMove {
-  from { transform: translateX(-25%); }
-  to { transform: translateX(-75%); }
-}
-
-.progress-label {
-  position: relative;
-  z-index: 2;
-}
-
-.progress-text {
-  text-align: center;
-  font-size: 13px;
-  margin-top: 8px;
-  opacity: 0.85;
-}
 
 /* ================== FOOTER ================== */
 .footer {
@@ -216,12 +205,28 @@ button {
   .app {
     max-width: 420px;
     margin-top: 20px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
   }
 
   .footer {
     max-width: 420px;
     border-radius: 0 0 14px 14px;
+  }
+}
+
+/* ================== HANDY-SCREEN ANPASSUNG ================== */
+@media (max-width: 480px) {
+  .app {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .progress-wrapper {
+    margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 }
